@@ -5,21 +5,25 @@ const totalAlarmsNeeded = 10; // Adjust number of circles if needed
 let timerInterval; // Variable to hold the timer reference
 
 // 1. Intro -> Landing
+// 1. Intro -> Landing
 function startLandingSequence() {
     const planet = document.querySelector('.planet');
     const introCard = document.querySelector('.intro-card');
     
-    // Zoom planet to fill screen
+    // Trigger the massive zoom
     planet.classList.add('planet-zoom');
-    // Fade out text
-    introCard.style.opacity = '0';
     
-    // Wait for animation, then start loading
+    // Fade out the UI immediately so you just see the planet
+    introCard.style.opacity = '0';
+    introCard.style.transition = 'opacity 0.5s ease';
+    
+    // WAIT longer (2.5 seconds) to let the zoom animation play out
+    // This sells the effect of "crashing" into the surface
     setTimeout(() => {
         document.getElementById('intro-screen').style.display = 'none';
         document.getElementById('loading-container').style.display = 'flex';
         startLoading();
-    }, 1200);
+    }, 2500); 
 }
 
 // 2. The Trap (Loading)
