@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Agent 3000: Landing</title>
+    <link rel="stylesheet" href="styles2.css">
+</head>
+<body>
+
+    <div id="game-world">
+        
+        <div id="intro-screen">
+            <div class="planet-container">
+                <div class="planet"></div>
+            </div>
+            <div class="card intro-card">
+                <span class="section-label">Mission Status</span>
+                <h2>Approaching Planet</h2>
+                <p>Agent 3000, prepare for landing sequence.</p>
+                <button onclick="startLandingSequence()" class="action-btn">INITIATE LANDING</button>
+            </div>
+        </div>
+
+        <div id="loading-container" style="display: none;">
+            <div class="card draggable-card" id="status-card">
+                <span class="section-label">System Initialization</span>
+                <h1 id="loading-text" style="color: var(--accent);">0.00%</h1>
+                <p class="blink-text">Calibrating Thrusters...</p>
+            </div>
+        </div>
+
+        <div id="alarm-overlay" style="display: none;">
+            <div class="warning-banner">WARNING: NOSEDIVE DETECTED</div>
+            <div id="countdown-display">0.0</div>
+        </div>
+
+        <div id="verify-screen" style="display: none;" class="card">
+            <span class="section-label" style="color: var(--secondary);">Security Lockout</span>
+            <h2>Stabilization Complete</h2>
+            <p>System rebooted. Enter the <b>thruster calibration percentage</b> to unlock controls.</p>
+            
+            <input type="number" id="user-input" step="0.01" inputmode="decimal" placeholder="00.00" class="rage-input">
+            
+            <button onclick="checkRageValue()" class="rage-submit">UNLOCK CONTROLS</button>
+        </div>
+
+    </div>
+
+    <script src="js2.js"></script>
+</body>
+</html>

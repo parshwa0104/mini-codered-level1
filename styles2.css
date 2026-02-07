@@ -1,0 +1,211 @@
+:root {
+    --bg: #0d0f12;
+    --accent: #4ade80; /* Neon Green */
+    --secondary: #ff4d8d; /* Neon Pink */
+    --warning: #ff3333; /* Alarm Red */
+    --border: #2d3139;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* Removes blue highlight on tap */
+}
+
+body {
+    background: var(--bg);
+    color: white;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden; /* No scrolling */
+    user-select: none; /* No text selection */
+    touch-action: none; /* Disables browser gestures like swipe-back */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-world {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    /* Pushes content away from iPhone notches/home bars */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- CARDS & UI --- */
+.card {
+    background: #1c1f26;
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    width: 90%; /* Responsive width */
+    max-width: 400px;
+    z-index: 10;
+    transition: transform 0.2s ease;
+}
+
+.intro-card {
+    margin-top: 20px;
+}
+
+/* --- PLANET ANIMATION --- */
+.planet-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.planet {
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle at 30% 30%, #4ade80, #064e3b);
+    border-radius: 50%;
+    box-shadow: 0 0 50px rgba(74, 222, 128, 0.2);
+    transition: transform 1.5s ease-in, opacity 1s ease;
+}
+
+/* This class is added by JS to make the planet zoom into the camera */
+.planet-zoom {
+    transform: scale(20); /* Massive zoom effect */
+    opacity: 0;
+}
+
+/* --- LOADING SCREEN --- */
+#loading-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Floating animation for the loading card */
+.draggable-card {
+    animation: drift 6s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    0% { transform: translate(-10px, -10px) rotate(-1deg); }
+    100% { transform: translate(10px, 10px) rotate(1deg); }
+}
+
+.blink-text {
+    animation: blink 1.5s infinite;
+    color: #888;
+    font-size: 0.9rem;
+    margin-top: 5px;
+}
+
+/* --- ALARM / CHAOS MODE --- */
+/* Red flashing background */
+.alarm-state {
+    animation: flashRed 0.5s infinite;
+}
+
+@keyframes flashRed {
+    0%, 100% { background-color: var(--bg); }
+    50% { background-color: #330000; }
+}
+
+.warning-banner {
+    position: fixed;
+    top: 10%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: var(--warning);
+    font-weight: 900;
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px red;
+    z-index: 50;
+    pointer-events: none;
+    letter-spacing: 2px;
+}
+
+/* The buttons you have to tap */
+.alarm-node {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #ff6666, #cc0000);
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 25px red;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    z-index: 1000;
+    cursor: pointer;
+    /* Animation to make them pop in */
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+
+/* --- BUTTONS & INPUTS --- */
+.action-btn, .rage-submit {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 16px; /* Fat finger friendly */
+    width: 100%;
+    font-weight: 800;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    margin-top: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+}
+
+.action-btn:active, .rage-submit:active {
+    transform: scale(0.98);
+}
+
+.rage-input {
+    width: 100%;
+    background: #0d0f12;
+    border: 2px solid var(--border);
+    color: var(--accent);
+    padding: 15px;
+    font-size: 1.8rem;
+    text-align: center;
+    border-radius: 12px;
+    margin: 20px 0;
+    outline: none;
+}
+
+.rage-input:focus {
+    border-color: var(--accent);
+}
+
+#countdown-display {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8rem; /* Massive text */
+    font-weight: 900;
+    color: rgba(255, 0, 0, 0.3); /* Semi-transparent red */
+    z-index: 40; /* Behind the buttons but in front of background */
+    pointer-events: none; /* Let clicks pass through it */
+    font-variant-numeric: tabular-nums; /* Keeps numbers from jumping around */
+}
