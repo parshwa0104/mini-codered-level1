@@ -1,46 +1,49 @@
-let rageValue = (Math.random() * 100).toFixed(2); //loading trap value, hidden from player
-let currentDisplayValue = 0.00; //loading yaha se start hoga, aur rageValue pe rukna hai
+let rageValue = (Math.random() * 100).toFixed(2);
+let currentDisplayValue = 0.00;
 let alarmCount = 0;
-const totalAlarmsNeeded = 10; // Adjust number of circles if needed
-let timerInterval; // Variable to hold the timer reference
+const totalAlarmsNeeded = 10;
+let timerInterval;
 
-// 1. Intro -> Landing
-// 1. Intro -> Landing
+// 1. Start Sequence
 function startLandingSequence() {
     const planet = document.querySelector('.planet');
-    const introCard = document.querySelector('.intro-card');
+    const hud = document.querySelector('.hud-layer');
+    const introCard = document.getElementById('intro-card');
     
-    // Trigger the massive zoom
+    // Zoom planet
     planet.classList.add('planet-zoom');
     
-    // Fade out the UI immediately so you just see the planet
+    // Fade out UI
     introCard.style.opacity = '0';
-    introCard.style.transition = 'opacity 0.5s ease';
+    hud.style.opacity = '0';
     
-    // WAIT longer (2.5 seconds) to let the zoom animation play out
-    // This sells the effect of "crashing" into the surface
+    // Wait for zoom, then switch to Loading
     setTimeout(() => {
-        document.getElementById('intro-screen').style.display = 'none';
-        document.getElementById('loading-container').style.display = 'flex';
+        // Hide Intro Wrapper
+        document.querySelector('.center-content').style.display = 'none';
+        
+        // Show Loading (Using Flex for centering)
+        const loadingContainer = document.getElementById('loading-container');
+        loadingContainer.style.display = 'flex';
+        
         startLoading();
-    }, 2500); 
+    }, 2500);
 }
 
 // 2. The Trap (Loading)
 function startLoading() {
     const loadingText = document.getElementById('loading-text');
     
-
     let loadInterval = setInterval(() => {
         let increment = Math.random() * 2.5; 
         currentDisplayValue += increment;
         
         if (currentDisplayValue >= parseFloat(rageValue)) {
-            // Stoping at the Trap Value
+            // STOP at the Trap Value
             loadingText.innerText = `${rageValue}%`;
             clearInterval(loadInterval);
             
-            // loading value 3 seconds ke lliye display hoga then the circle thing
+            // Wait 3s so they see the number, then trigger Emergency
             setTimeout(() => {
                 triggerEmergency();
             }, 3000);
@@ -50,49 +53,41 @@ function startLoading() {
     }, 50);
 }
 
-
-
-// 3. The Emergency (Distraction)
+// 3. The Emergency
 function triggerEmergency() {
     document.getElementById('loading-container').style.display = 'none';
     document.getElementById('alarm-overlay').style.display = 'block';
     
-    // Add chaos class
+    // Activate Red Beam
     document.body.classList.add('alarm-state');
-
-    // 1. Divide rageValue by 10
+    
+    // Logic: Harder timer if loading was "short" (The Troll)
     let calcValue = parseFloat(rageValue) / 10;
+    let timeLimit = (calcValue >= 0 && calcValue <= 5) ? 6 : 9;
     
-    // 2. Determine Time Limit (0-5 -> 5s, >5 -> 8s)
-    let timeLimit = (calcValue >= 0 && calcValue <= 5) ? 8 : 10;
-    
-    // 3. Start the Countdown
     startTimer(timeLimit);
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (navigator.vibrate) navigator.vibrate([500, 200, 500]); // SOS vibration
     spawnAlarmNode();
 }
 
 function startTimer(seconds) {
     const display = document.getElementById('countdown-display');
     let remainingTime = seconds;
-    
     display.innerText = remainingTime.toFixed(1);
 
     timerInterval = setInterval(() => {
         remainingTime -= 0.1;
         display.innerText = remainingTime.toFixed(1);
         
-        // GAME OVER CONDITION
+        // Game Over
         if (remainingTime <= 0) {
             clearInterval(timerInterval);
             display.innerText = "0.0";
-            alert("SYSTEM FAILURE: IMPACT IMMINENT.\n\nYou were too slow!");
-            location.reload(); // again level 1 pe le jao, ya reload karo
+            alert("HULL BREACH DETECTED. MISSION FAILED.");
+            location.reload(); 
         }
     }, 100);
 }
-
-
 
 function spawnAlarmNode() {
     if (alarmCount >= totalAlarmsNeeded) {
@@ -104,30 +99,23 @@ function spawnAlarmNode() {
     node.className = 'alarm-node';
     node.innerText = "TAP!";
     
-    const maxX = window.innerWidth - 90;
-    const maxY = window.innerHeight - 90;
+    // Mobile Safe Bounds (padding)
+    const maxX = window.innerWidth - 100;
+    const maxY = window.innerHeight - 100;
     
-    // Ensure min coordinates are at least 10px
-    const randomX = Math.max(10, Math.floor(Math.random() * maxX));
-    const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+    const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+    const randomY = Math.max(20, Math.floor(Math.random() * maxY));
 
     node.style.left = `${randomX}px`;
     node.style.top = `${randomY}px`;
 
-    // Use 'pointerdown' for faster reaction on mobile than 'click'
+    // Pointer event for fast tapping
     node.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        
-        // Visual feedback
-        node.style.transform = "scale(1.2)";
-        node.style.backgroundColor = "#fff";
-        
-        setTimeout(() => {
-            node.remove();
-            alarmCount++;
-            if (navigator.vibrate) navigator.vibrate(50); // Haptic feedback
-            spawnAlarmNode();
-        }, 50);
+        node.remove();
+        alarmCount++;
+        if (navigator.vibrate) navigator.vibrate(50);
+        spawnAlarmNode();
     });
 
     document.body.appendChild(node);
@@ -135,23 +123,30 @@ function spawnAlarmNode() {
 
 // 4. Verification
 function stabilizeShip() {
-    // Stop the timer immediately!
     clearInterval(timerInterval);
+    document.getElementById('countdown-display').style.display = 'none';
     
+    // Stop Red Beam
     document.body.classList.remove('alarm-state');
     document.getElementById('alarm-overlay').style.display = 'none';
+    
+    // Show Verify Screen
+    const centerContent = document.querySelector('.center-content');
+    centerContent.style.display = 'flex'; // Bring back container
+    
+    // Hide Intro card just in case, show verify card
+    document.getElementById('intro-card').style.display = 'none';
     document.getElementById('verify-screen').style.display = 'block';
 }
 
 function checkRageValue() {
     const userInput = document.getElementById('user-input').value;
     
-    // Compare floats carefully
     if (parseFloat(userInput).toFixed(2) === rageValue) {
-        alert("SYSTEM UNLOCKED. \n\nAgent 3000 has landed.");
+        alert("ACCESS GRANTED. LEVEL 2 INITIATED.");
         window.location.href = "level2.html"; 
     } else {
-        alert(`ACCESS DENIED.\n\nRequired: ${rageValue}%\nEntered: ${parseFloat(userInput).toFixed(2)}%\n\nCRASH IMMINENT...`);
+        alert(`ACCESS DENIED.\nRequired: ${rageValue}%`);
         location.reload(); 
     }
 }
